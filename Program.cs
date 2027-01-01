@@ -1,37 +1,55 @@
-using IvyeCollegeSchedule.Models;
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.FileProviders;
 using IvyeCollegeSchedule.Repositories;
+using IvyeCollegeSchedule.Services;
 
-Console.OutputEncoding = System.Text.Encoding.UTF8;
-Console.WriteLine("=== Проверка JSON-хранилища (Этап 3) ===\n");
+var builder = WebApplication.CreateBuilder(args);
 
-// Инициализируем репозитории
-IScheduleRepository scheduleRepo = new JsonScheduleRepository("Data/schedule.json");
-IDirectoryRepository directoryRepo = new JsonDirectoryRepository("Data/directory.json");
+// Добавляем поддержку контроллеров REST API и настраиваем сериализацию перечислений (Пн–Пт, Theory) в виде строк
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 
-// 1. Читаем справочник Ивьевского колледжа
-var directory = await directoryRepo.GetDirectoryAsync();
-Console.WriteLine($"Групп в directory.json: {directory.Groups.Count}");
-Console.WriteLine($"Аудиторий в directory.json: {directory.Classrooms.Count}");
+// Подключаем генератор интерактивной документации Swagger / OpenAPI
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
-// 2. Читаем текущее расписание (при первом запуске пусто, при втором — останутся записи с прошлого запуска!)
-var existingLessons = await scheduleRepo.GetAllAsync();
-Console.WriteLine($"Занятий в schedule.json до добавления: {existingLessons.Count}");
+// Регистрируем репозитории как Singleton (единый экземпляр для потокобезопасной блокировки JSON-файлов)
+builder.Services.AddSingleton<IScheduleRepository>(new JsonScheduleRepository("Data/schedule.json"));
+builder.Services.AddSingleton<IDirectoryRepository>(new JsonDirectoryRepository("Data/directory.json"));
 
-// 3. Добавляем новое тестовое занятие и сохраняем на диск
-var newLesson = new ScheduleItem
+// Регистрируем сервисы бизнес-логики (Dependency Injection)
+builder.Services.AddScoped<IScheduleService, ScheduleService>();
+builder.Services.AddScoped<IDirectoryService, DirectoryService>();
+
+var app = builder.Build();
+
+// Включаем интерфейс Swagger для тестирования эндпоинтов REST API
+if (app.Environment.IsDevelopment())
 {
-    DayOfWeek = DayOfWeekShort.Пн,
-    LessonNumber = existingLessons.Count + 1,
-    GroupName = "26 хэв",
-    Type = LessonType.Theory,
-    Subject = "Химия",
-    Classroom = "403"
-};
-await scheduleRepo.AddAsync(newLesson);
-
-var updatedLessons = await scheduleRepo.GetAllAsync();
-Console.WriteLine($"Занятий в schedule.json после добавления: {updatedLessons.Count}");
-foreach (var item in updatedLessons)
-{
-    Console.WriteLine($" - {item.DayOfWeek}, {item.LessonNumber} пара | {item.GroupName} | {item.Subject} (ауд. {item.Classroom})");
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
+
+// Настраиваем раздачу статических файлов веб-интерфейса из папки UI/
+var uiPath = Path.Combine(builder.Environment.ContentRootPath, "UI");
+if (!Directory.Exists(uiPath))
+    Directory.CreateDirectory(uiPath);
+
+app.UseDefaultFiles(new DefaultFilesOptions
+{
+    FileProvider = new PhysicalFileProvider(uiPath)
+});
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uiPath)
+});
+
+app.UseAuthorization();
+
+// Подключаем маршруты контроллеров
+app.MapControllers();
+
+app.Run();
