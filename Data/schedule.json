@@ -1,0 +1,20 @@
+[
+  {
+    "Id": "83e37864-5acb-4c66-a37d-8d67c3c8fe17",
+    "DayOfWeek": "Пн",
+    "LessonNumber": 1,
+    "GroupName": "26 хэв",
+    "Type": "Theory",
+    "Subject": "Химия",
+    "Classroom": "403"
+  },
+  {
+    "Id": "93c8325d-17da-45ed-b546-d18bdde6d32c",
+    "DayOfWeek": "Пн",
+    "LessonNumber": 2,
+    "GroupName": "26 хэв",
+    "Type": "Theory",
+    "Subject": "Химия",
+    "Classroom": "403"
+  }
+]
