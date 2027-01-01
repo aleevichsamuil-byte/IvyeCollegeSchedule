@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание занятий — Ивьевский государственный колледж</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e40af'/%3E%3Crect x='12' y='16' width='40' height='36' rx='4' fill='%23ffffff'/%3E%3Crect x='12' y='16' width='40' height='10' rx='4' fill='%2393c5fd'/%3E%3Ccircle cx='22' cy='14' r='3' fill='%23ffffff'/%3E%3Ccircle cx='42' cy='14' r='3' fill='%23ffffff'/%3E%3Cpath d='M20 34h8v6h-8zm16 0h8v6h-8zm-16 10h8v4h-8zm16 0h8v4h-8z' fill='%231e40af'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1>УО «Ивьевский государственный колледж»</h1>
+            <p class="subtitle">Система учёта расписания занятий</p>
+            <nav class="tabs">
+                <button class="tab-btn active" data-tab="schedule-tab">Расписание</button>
+                <button class="tab-btn" data-tab="directory-tab">Справочник</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Блок уведомлений об успехе или ошибках валидации -->
+        <div id="alert-box" class="alert hidden"></div>
+
+        <!-- ВКЛАДКА 1: РАСПИСАНИЕ ЗАНЯТИЙ -->
+        <section id="schedule-tab" class="tab-content active">
+            <div class="card">
+                <h2 id="form-title">Добавить занятие в расписание</h2>
+                <form id="schedule-form" class="grid-form">
+                    <input type="hidden" id="lesson-id">
+                    <input type="hidden" id="form-mode" value="create">
+
+                    <div class="form-group">
+                        <label for="day-select">День недели</label>
+                        <select id="day-select" required>
+                            <option value="Пн">Понедельник (Пн)</option>
+                            <option value="Вт">Вторник (Вт)</option>
+                            <option value="Ср">Среда (Ср)</option>
+                            <option value="Чт">Четверг (Чт)</option>
+                            <option value="Пт">Пятница (Пт)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pair-select">Номер урока</label>
+                        <select id="pair-select" required>
+                            <option value="1">1 урок</option>
+                            <option value="2">2 урок</option>
+                            <option value="3">3 урок</option>
+                            <option value="4">4 урок</option>
+                            <option value="5">5 урок</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="group-select">Учебная группа</label>
+                        <select id="group-select" required></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="type-select">Вид обучения</label>
+                        <select id="type-select" required>
+                            <option value="Theory">Теоретическое</option>
+                            <option value="PracticalTraining">Производственное</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subject-select">Предмет или ПО</label>
+                        <select id="subject-select" required></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="classroom-select">Аудитория</label>
+                        <select id="classroom-select"></select>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="submit-btn" class="btn btn-primary">Сохранить</button>
+                        <button type="button" id="cancel-edit-btn" class="btn btn-secondary hidden">Отмена</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Фильтры и таблица расписания -->
+            <div class="card">
+                <div class="table-header">
+                    <h2>Текущее расписание</h2>
+                    <div class="filters">
+                        <select id="filter-group">
+                            <option value="">Все группы</option>
+                        </select>
+                        <select id="filter-day">
+                            <option value="">Все дни недели</option>
+                            <option value="Пн">Понедельник (Пн)</option>
+                            <option value="Вт">Вторник (Вт)</option>
+                            <option value="Ср">Среда (Ср)</option>
+                            <option value="Чт">Четверг (Чт)</option>
+                            <option value="Пт">Пятница (Пт)</option>
+                        </select>
+                        <button type="button" id="reset-filters-btn" class="btn btn-outline">Сбросить</button>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>День</th>
+                                <th>Урок</th>
+                                <th>Группа</th>
+                                <th>Вид обучения</th>
+                                <th>Предмет</th>
+                                <th>Аудитория</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedule-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 2: СПРАВОЧНИК И СОПОСТАВЛЕНИЕ -->
+        <section id="directory-tab" class="tab-content">
+            <div class="two-columns">
+                <!-- Управление группами и привязка предметов -->
+                <div class="card">
+                    <h2>Группы и предметы</h2>
+                    <div class="inline-add">
+                        <input type="text" id="new-group-input" placeholder="Новая группа (напр. 65тр)">
+                        <button type="button" id="add-group-btn" class="btn btn-primary">Добавить группу</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dir-group-select">Выберите группу для настройки:</label>
+                        <div class="inline-add">
+                            <select id="dir-group-select"></select>
+                            <button type="button" id="delete-group-btn" class="btn btn-danger">Удалить группу</button>
+                        </div>
+                    </div>
+
+                    <div class="inline-add">
+                        <input type="text" id="new-group-subject-input" list="all-subjects-datalist" placeholder="Выберите из списка или введите новый предмет...">
+                        <button type="button" id="add-group-subject-btn" class="btn btn-success">Привязать</button>
+                    </div>
+
+                    <ul id="group-subjects-list" class="tag-list"></ul>
+                </div>
+
+                <!-- Управление аудиториями и сопоставление предметов -->
+                <div class="card">
+                    <h2>Аудитории и предметы</h2>
+                    <div class="inline-add">
+                        <input type="text" id="new-room-input" placeholder="Новая аудитория (напр. 407)">
+                        <button type="button" id="add-room-btn" class="btn btn-primary">Добавить кабинет</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dir-room-select">Выберите аудиторию:</label>
+                        <div class="inline-add">
+                            <select id="dir-room-select"></select>
+                            <button type="button" id="delete-room-btn" class="btn btn-danger">Удалить кабинет</button>
+                        </div>
+                    </div>
+
+                    <div class="inline-add">
+                        <input type="text" id="new-room-subject-input" list="all-subjects-datalist" placeholder="Выберите из списка или введите новый предмет...">
+                        <button type="button" id="add-room-subject-btn" class="btn btn-success">Сопоставить</button>
+                    </div>
+
+
+                    <ul id="room-subjects-list" class="tag-list"></ul>
+                </div>
+
+                <datalist id="all-subjects-datalist"></datalist>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js?v=1"></script>
+</body>
+</html>
