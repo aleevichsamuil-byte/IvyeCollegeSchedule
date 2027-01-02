@@ -1,20 +1,29 @@
 [
   {
-    "Id": "83e37864-5acb-4c66-a37d-8d67c3c8fe17",
-    "DayOfWeek": "Пн",
-    "LessonNumber": 1,
-    "GroupName": "26 хэв",
-    "Type": "Theory",
-    "Subject": "Химия",
-    "Classroom": "403"
+    "Id": "b936612b-8ee5-471c-af27-b58de5b565d4",
+    "DayOfWeek": "Вт",
+    "LessonNumber": 2,
+    "GroupName": "63тр",
+    "Type": "PracticalTraining",
+    "Subject": "ПО",
+    "Classroom": null
   },
   {
-    "Id": "93c8325d-17da-45ed-b546-d18bdde6d32c",
+    "Id": "f6f716f3-5d09-404f-848f-31e493dc2680",
     "DayOfWeek": "Пн",
     "LessonNumber": 2,
     "GroupName": "26 хэв",
     "Type": "Theory",
-    "Subject": "Химия",
-    "Classroom": "403"
+    "Subject": "Иностранный язык",
+    "Classroom": "115"
+  },
+  {
+    "Id": "d046e5e9-2c5d-4c17-baeb-edc5a795837c",
+    "DayOfWeek": "Вт",
+    "LessonNumber": 1,
+    "GroupName": "59тр",
+    "Type": "Theory",
+    "Subject": "Машины и обор. для животноводства",
+    "Classroom": "110"
   }
 ]
